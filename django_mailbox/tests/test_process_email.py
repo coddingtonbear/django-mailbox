@@ -318,6 +318,16 @@ class TestProcessEmail(EmailMessageTestCase):
             expected_body,
         )
 
+    def test_message_with_invalid_base64_subject(self):
+        message = self._get_email_object('generic_message.eml')
+        subject = 'Re: =?utf-8?B?A?='
+        message.replace_header('Subject', subject)
+
+        mailbox = Mailbox.objects.create()
+        msg = mailbox.process_incoming_message(message)
+
+        self.assertEqual(msg.subject, subject)
+
     def test_message_with_single_byte_subject_encoding(self):
         email_object = self._get_email_object(
             'message_with_single_byte_extended_subject_encoding.eml',

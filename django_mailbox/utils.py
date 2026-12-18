@@ -1,4 +1,5 @@
 import datetime
+import email.errors
 import email.header
 import logging
 import os
@@ -88,6 +89,9 @@ def convert_header_to_unicode(header):
                 ) for bytestr, encoding in email.header.decode_header(header)
             ]
         )
+    except email.errors.HeaderParseError:
+        # Preserve the original header if an encoded word is malformed.
+        return header
     except UnicodeDecodeError:
         logger.exception(
             'Errors encountered decoding header %s into encoding %s.',
